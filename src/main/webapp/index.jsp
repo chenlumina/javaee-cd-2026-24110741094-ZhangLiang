@@ -3,7 +3,6 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>自然音乐歌单 · 把世界调成静音</title>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/theme.css">
 <style>
@@ -61,7 +60,7 @@
 .icon-btn:hover:not(:disabled) { color: var(--acc-ink); background: var(--acc); border-color: var(--acc); transform: translateY(-2px); }
 .icon-btn:disabled { opacity: .3; cursor: default; }
 .cf-pos { font-size: 12px; color: var(--txt3); min-width: 44px; text-align: center; }
-.cf-stage { position: relative; height: 296px; perspective: 1400px; outline: none; touch-action: pan-y; overflow: hidden; }
+.cf-stage { position: relative; height: 296px; perspective: 1400px; outline: none; }
 .cf-track { position: absolute; inset: 0; transform-style: preserve-3d; }
 .cf-card {
   position: absolute; left: 50%; top: 6px;
@@ -168,12 +167,6 @@
 .dlg-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px 18px; border-top: 1px solid var(--line); margin-top: 10px; }
 .dlg-stat { display: block; font-size: 11.5px; color: var(--txt3); margin-top: 4px; }
 
-@media (max-width: 640px) {
-  .hero-inner { padding: 104px 20px 96px; }
-  .cf-stage { height: 250px; }
-  .cf-card { height: 226px; }
-  .sec { padding-top: 64px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .hw { animation: none; opacity: 1; transform: none; }
   #ff { display: none; }

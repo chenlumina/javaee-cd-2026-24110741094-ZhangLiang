@@ -4,7 +4,6 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title><c:out value="${p.title}"/> · 自然音乐歌单</title>
 <meta name="description" content="<c:out value='${p.description}'/>">
 <meta property="og:type" content="website">
@@ -38,10 +37,6 @@
 .tracks .no { color: var(--acc); font-size: 12px; min-width: 2em; }
 .tracks .tt { flex: 1; }
 .tracks .dur { color: var(--txt3); font-size: 13px; }
-@media (max-width: 720px) {
-  .pl-hero { grid-template-columns: 1fr; }
-  .pl-cover { max-width: 280px; }
-}
 </style>
 </head>
 <body data-pl-id="${p.id}" data-fav-count="${p.favoriteCount}">

@@ -4,7 +4,6 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>页面不存在 · 自然音乐歌单</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/theme.css">
