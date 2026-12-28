@@ -1,6 +1,6 @@
 # 自然音乐歌单（music-web）
 
-Java EE 及高级开发课程设计项目。学号 24110741094，姓名拼音 ZhangLiang。需求文档见 docs/需求规格说明书.md，架构与数据库设计见 docs/架构与数据库设计说明书.md，AI 协作记录见 AI_LOG.md。
+Java EE 及高级开发课程设计项目。学号 24110741094，姓名拼音 ZhangLiang。需求文档见 [docs/需求规格说明书.md](docs/需求规格说明书.md)，架构与数据库设计见 [docs/架构与数据库设计说明书.md](docs/架构与数据库设计说明书.md)，AI 协作记录见 [AI_LOG.md](AI_LOG.md)。
 
 Java EE 课程实践项目：一个以雨声、溪流、鸟鸣、篝火等自然声音为主题的歌单网站，包含前台浏览/收藏与运营后台。
 
@@ -108,9 +108,12 @@ http://localhost:9532/music-web/
 - `/lab/playlists`：JSP + JSTL/EL + JDBC 的歌单列表/新增演示页（实验二/三，需登录，视图位于 `WEB-INF/views/lab/`）
 - `verify-deploy.sh`：部署后一键验证脚本（实验七加固）
 
-## 课程实验报告
+## 文档索引
 
-8 份最终实验报告与通用模板见 [`reports/`](reports/)，docx 已内嵌运行截图与部署证据。
+- 需求与设计：[docs/需求规格说明书.md](docs/需求规格说明书.md)、[docs/架构与数据库设计说明书.md](docs/架构与数据库设计说明书.md)
+- 接口与部署：[docs/api.md](docs/api.md)、[docs/deploy.md](docs/deploy.md)、[DEPLOY.md](DEPLOY.md)
+- 测试：[docs/test-report.md](docs/test-report.md)、[docs/测试用例集.md](docs/测试用例集.md)
+- 协作记录：[AI_LOG.md](AI_LOG.md)
 
 ## 目录结构
 
@@ -133,8 +136,15 @@ music-web/
 │   ├── WEB-INF/views/lab/  # 实验二/三 JSP 演示页（仅经 Servlet 转发）
 │   └── robots.txt
 ├── db/               # 建库脚本 init.sql
-├── docs/             # 接口、部署、测试报告
+├── docs/
+│   ├── 需求规格说明书.md        # 需求、必备/扩展功能映射、主流程
+│   ├── 架构与数据库设计说明书.md # 分层架构、ER 图、选型取舍
+│   ├── api.md                  # 接口清单
+│   ├── deploy.md               # 部署与上线检查
+│   ├── test-report.md          # 迁移回归测试报告
+│   └── 测试用例集.md            # 108 条用例（单元/接口/异常/权限/手工GUI/部署）
 ├── DEPLOY.md         # 从零部署 + 故障排查
+├── AI_LOG.md         # AI 协作记录
 ├── verify-deploy.sh  # 部署后一键验证
 └── pom.xml
 ```

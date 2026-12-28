@@ -7,8 +7,17 @@ BASE=${1:-http://localhost:9532/music-web}
 fail=0
 
 check() {
-  local name=$1 url=$2 expect=$3 code
-  code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "$url" || echo 000)
+  local name=$1 url=$2 expect=$3 code rc tmp
+  # 用临时文件接 body：Git Bash 的 curl 写 /dev/null 会返回 23，逼得以前用 `|| echo 000` 兜底，
+  # 结果 curl 失败时 %{http_code} 已经输出过 000，再拼一次变成 000000 / 200000，把判定带偏
+  tmp=$(mktemp)
+  code=$(curl -s -o "$tmp" -w "%{http_code}" --max-time 10 "$url")
+  rc=$?
+  rm -f "$tmp"
+  # curl 非 0（连不上 / 超时）或没拿到 3 位状态码，一律只输出 000
+  if [ "$rc" -ne 0 ] || ! echo "$code" | grep -qE '^[0-9]{3}$'; then
+    code=000
+  fi
   echo "$name -> $code (expect $expect)"
   [ "$code" = "$expect" ] || fail=1
 }
