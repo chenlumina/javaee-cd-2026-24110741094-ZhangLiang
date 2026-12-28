@@ -22,10 +22,12 @@ public class AdminAuthFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
         Long userId = AuthServlet.currentUserId(req);
+        // 没登录是 401（前端跳登录页），登录了但不是 ADMIN 才是 403（前端显示无权限）
         if (userId == null) {
             JsonUtil.error(resp, 401, "请先登录");
             return;
         }
+        // role 是登录时写进 session 的，这里只读 session 不查库，每个后台请求过一遍也不慢
         if (!"ADMIN".equals(req.getSession(false).getAttribute("role"))) {
             JsonUtil.error(resp, 403, "无权限访问后台");
             return;

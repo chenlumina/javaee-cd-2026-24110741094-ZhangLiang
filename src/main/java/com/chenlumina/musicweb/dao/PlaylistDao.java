@@ -29,6 +29,8 @@ public class PlaylistDao {
     public List<Playlist> search(Connection conn, ShelfStatus status, String tagName, int page, int size)
             throws SQLException {
         boolean byTag = tagName != null && !tagName.isBlank();
+        // 标签是多对多，join 后同一个歌单会出现多行，所以 select 带 distinct、count 用 count(distinct p.id)
+        // SQL 里只拼固定片段（有/没有 and t.name = ?），tagName 的值始终走占位符，不拼用户输入
         String sql = "select distinct " + COLS + " from playlists p "
                 + "left join playlist_tag pt on pt.playlist_id = p.id "
                 + "left join tags t on t.id = pt.tag_id "
@@ -41,7 +43,7 @@ public class PlaylistDao {
                 ps.setString(i++, tagName.trim());
             }
             ps.setInt(i++, size);
-            ps.setInt(i, Math.max(0, (page - 1) * size));
+            ps.setInt(i, Math.max(0, (page - 1) * size));   // page 从 1 算，兜底防负数 offset
             try (ResultSet rs = ps.executeQuery()) {
                 List<Playlist> list = new ArrayList<>();
                 while (rs.next()) {
@@ -153,6 +155,7 @@ public class PlaylistDao {
         }
     }
 
+    // 动态条件只拼「 and xxx = ?」这种固定片段，值都塞进 params 再统一 bind，keyword 不直接进 SQL
     private String adminWhere(String keyword, ShelfStatus status, List<Object> params) {
         StringBuilder where = new StringBuilder(" where 1=1");
         if (status != null) {

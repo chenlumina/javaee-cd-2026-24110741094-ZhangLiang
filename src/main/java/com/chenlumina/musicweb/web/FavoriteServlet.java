@@ -26,6 +26,7 @@ public class FavoriteServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         try {
             Long userId = requireLogin(req);
+            // 请求体直接映射 FavoriteReq：只认 playlistId，多传 userId 这类未定义字段会被 Jackson 拒掉（400）
             FavoriteReq body = MAPPER.readValue(req.getInputStream(), FavoriteReq.class);
             if (body.getPlaylistId() == null || body.getPlaylistId() < 1) {
                 throw new ApiException(400, "playlistId 非法");
@@ -87,6 +88,7 @@ public class FavoriteServlet extends HttpServlet {
         }
     }
 
+    // 当前用户只从会话里取；请求体/参数里传的 userId 一概不认
     private Long requireLogin(HttpServletRequest req) {
         Long userId = AuthServlet.currentUserId(req);
         if (userId == null) {

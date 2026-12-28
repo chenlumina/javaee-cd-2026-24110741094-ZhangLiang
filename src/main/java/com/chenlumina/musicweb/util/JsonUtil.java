@@ -13,6 +13,8 @@ public final class JsonUtil {
     private static final ObjectMapper MAPPER = new ObjectMapper()
             .registerModule(new JavaTimeModule())
             .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    // 这里只管输出；读请求体是各 Servlet 自己 new ObjectMapper()，默认不忽略未知字段，
+    // body 里多出没定义的字段会抛 JsonProcessingException，Servlet 捕获后回 400「参数格式错误」
 
     /** 统一响应体：code=0 成功，其余为错误码 */
     public static final class Resp {

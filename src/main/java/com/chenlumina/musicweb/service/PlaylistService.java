@@ -24,6 +24,7 @@ public class PlaylistService {
     private final PlaylistDao playlistDao = new PlaylistDao();
 
     public PageDto<PlaylistCardDto> search(ShelfStatus status, String tagName, int page, int size) {
+        // 只查当前页的歌单，标签按 id 批量取（tagsOf），total 单独 count，不把整表读出来再分页
         return DbUtil.withConnection(conn -> {
             List<Playlist> list = playlistDao.search(conn, status, tagName, page, size);
             long total = playlistDao.count(conn, status, tagName);
@@ -39,6 +40,7 @@ public class PlaylistService {
 
     public Optional<PlaylistDetailDto> detail(Long id) {
         return DbUtil.withConnection(conn -> {
+            // 只用 findOnlineById：下架歌单查不到就返回 empty，Servlet 统一按 404「歌单不存在或已下架」
             Playlist p = playlistDao.findOnlineById(conn, id);
             if (p == null) {
                 return Optional.empty();
