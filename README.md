@@ -158,6 +158,7 @@ music-web/
 - 上传文件按 UUID 重命名，读取接口使用文件名白名单，避免路径穿越。
 - 部署与上线检查清单见 [docs/deploy.md](docs/deploy.md)。
 - 联调验收记录见 [docs/test-report.md](docs/test-report.md)。
+- 测试用例集（编号 / 模块 / 前置 / 步骤 / 预期 / 实际 / 类型）见 [docs/测试用例集.md](docs/测试用例集.md)。
 
 ## 配对部署验证
 
