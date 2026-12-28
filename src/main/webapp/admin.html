@@ -288,6 +288,10 @@ async function api(url, opt = {}) {
 let toastTimer = null;
 function toast(msg, ok = true) {
   const t = document.getElementById('toast');
+  // dialog 处于 top layer，toast 留在 body 会被 ::backdrop 的模糊盖住看不见，所以弹窗开着时把它挪进弹窗里
+  const dlg = document.querySelector('dialog[open]');
+  if (dlg && t.parentElement !== dlg) dlg.appendChild(t);
+  else if (!dlg && t.parentElement !== document.body) document.body.appendChild(t);
   t.textContent = msg;
   t.style.background = ok ? 'rgba(18,58,41,.92)' : 'rgba(61,26,32,.92)';
   t.style.display = 'block';

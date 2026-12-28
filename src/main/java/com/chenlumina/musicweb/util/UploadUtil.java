@@ -23,6 +23,10 @@ public final class UploadUtil {
                 dir = coverDir;
             }
         }
+        // 缓存的是 Path，目录本身可能被清理脚本删掉；不存在就重建，否则首次上传直接 NoSuchFileException → 500
+        if (!Files.isDirectory(dir)) {
+            Files.createDirectories(dir);
+        }
         return dir;
     }
 
