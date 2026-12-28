@@ -13,7 +13,7 @@
 
 ## 2. Docker Compose 部署（可选）
 
-仓库根目录已提供 `Dockerfile` 与 `docker-compose.yml`；Compose 同时启动 Tomcat 9 和 MySQL 8，MySQL 自动执行 `db/init.sql`（建库、建表与种子数据）：
+仓库根目录已提供 `Dockerfile` 与 `docker-compose.yml`；Compose 同时启动 Tomcat 9 和 MySQL 8，MySQL 首次启动按文件名顺序执行 `db/init.sql`（建库、建表与索引）和 `db/seed.sql`（种子数据）：
 
 ```bash
 docker compose up -d --build
@@ -27,8 +27,9 @@ curl http://localhost:9540/music-web/health
 ## 3. 从源码构建与部署
 
 ```bash
-# 数据库
-mysql -u<数据库用户名> -p < src/main/resources/db/init.sql
+# 数据库（结构 + 索引，然后再灌种子数据）
+mysql -u<数据库用户名> -p < db/init.sql
+mysql -u<数据库用户名> -p < db/seed.sql
 
 # 连接配置（开发环境）
 #   src/main/resources/db.properties
@@ -50,7 +51,7 @@ copy target\music-web.war <CATALINA_BASE>\webapps\
 启动日志中应出现 `Deployment of web application archive [...]\music-web.war has finished`，
 随后访问 `http://localhost:9532/music-web/` 返回首页。
 
-> 管理员账号：种子数据只在 `init.sql` 的 `users` 行写入 `admin` 的 BCrypt 摘要，仓库与页面都不提供明文口令。
+> 管理员账号：种子数据只在 `seed.sql` 的 `users` 行写入 `admin` 的 BCrypt 摘要，仓库与页面都不提供明文口令。
 > 部署前请自行设定管理员口令并生成 BCrypt 摘要替换 `users.password_hash`（`$2a$`/`$2b$` 前缀应用都兼容），再用该口令登录验证。
 
 ## 4. 配置外置
@@ -82,7 +83,7 @@ bash verify-deploy.sh http://localhost:9532/music-web
 | 启动日志无 Deployment 行、访问 404 | WAR 未放入 webapps 或上下文路径不符 | 确认文件名为 `music-web.war`，访问路径为 `/music-web/` |
 | 登录/接口报数据库连接失败（Access denied / Communications link failure） | 账号密码、端口或 MySQL 未启动 | 核对 `db.properties`；`mysql -u<数据库用户名> -p` 可连通后重启应用 |
 | 上传封面成功但访问 `/covers/...` 404 | 上传目录不可写或 `upload.dir` 指向不一致 | 检查 `<catalina.base>/music-web-uploads/covers` 权限；统一配置后重启 |
-| 中文乱码 | 数据库/连接串字符集非 utf8mb4 或请求体未按 UTF-8 解析 | 建库使用 init.sql（utf8mb4）；JSON 请求头 `Content-Type: application/json; charset=utf-8` |
+| 中文乱码 | 数据库/连接串字符集非 utf8mb4 或请求体未按 UTF-8 解析 | 建库使用 init.sql + seed.sql（utf8mb4）；JSON 请求头 `Content-Type: application/json; charset=utf-8` |
 | 详情页 404 | 歌单本身为下架状态（业务设计如此） | 在后台恢复上架；下架歌单前台不可访问属于预期行为 |
 
 ## 7. 回滚
@@ -95,7 +96,7 @@ bash verify-deploy.sh http://localhost:9532/music-web
 | 工件 | 仓库路径 | 用途 |
 |---|---|---|
 | WAR 产物 | `target/music-web.war` | Maven 构建输出（仓库不提供预构建 WAR） |
-| 数据库初始化 | `src/main/resources/db/init.sql`（与 `db/init.sql` 内容相同） | 建库建表 + 种子数据 |
+| 数据库初始化 | `db/init.sql`（结构+索引）、`db/seed.sql`（种子数据）、`db/migrations/`（老库 ALTER 升级） | 建库建表 / 种子数据 / 不重建表的索引升级 |
 | 连接配置 | `src/main/resources/db.properties` | 本地连接参数（可被环境变量覆盖） |
 | 验证脚本 | `verify-deploy.sh` | 部署后一键断言 |
 | 项目说明 | `README.md`、`docs/deploy.md` | 开发/部署细节 |
