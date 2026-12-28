@@ -143,7 +143,7 @@ music-web/
 │   ├── api.md                  # 接口清单
 │   ├── deploy.md               # 部署与上线检查
 │   ├── test-report.md          # 迁移回归测试报告
-│   └── 测试用例集.md            # 107 条用例（单元/接口/异常/权限/手工GUI/部署）
+│   └── 测试用例集.md            # 131 条用例（单元/接口/异常/权限/手工GUI/部署）
 ├── DEPLOY.md         # 从零部署 + 故障排查
 ├── AI_LOG.md         # AI 协作记录
 ├── verify-deploy.sh  # 部署后一键验证
