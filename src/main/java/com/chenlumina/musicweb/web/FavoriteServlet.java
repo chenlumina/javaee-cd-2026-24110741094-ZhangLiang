@@ -4,6 +4,7 @@ import com.chenlumina.musicweb.dto.FavoriteReq;
 import com.chenlumina.musicweb.service.FavoriteService;
 import com.chenlumina.musicweb.util.ApiException;
 import com.chenlumina.musicweb.util.JsonUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import javax.servlet.annotation.WebServlet;
@@ -35,6 +36,9 @@ public class FavoriteServlet extends HttpServlet {
                     "favoriteCount", count)));
         } catch (ApiException e) {
             JsonUtil.error(resp, e.getCode(), e.getMessage());
+        } catch (JsonProcessingException e) {
+            // 非法 JSON / 未定义字段（Jackson 默认拒绝未知属性）统一按 400 参数错误返回，不再落成 500
+            JsonUtil.error(resp, 400, "参数格式错误");
         } catch (Exception e) {
             getServletContext().log("api/favorites 处理失败", e);
             JsonUtil.error(resp, 500, "系统错误");
