@@ -32,6 +32,7 @@ public class FavoriteService {
                 if (p == null || p.getStatus() != ShelfStatus.ONLINE) {
                     throw new ApiException(404, "歌单不存在或已下架");
                 }
+                // 收藏是幂等的：已收藏过就 409 返回，库里不留第二条；查和插都在同一个事务里
                 if (favoriteDao.exists(conn, userId, playlistId)) {
                     throw new ApiException(409, "该歌单已在收藏中");
                 }
@@ -56,6 +57,7 @@ public class FavoriteService {
             if (rows == 0) {
                 throw new ApiException(404, "尚未收藏该歌单");
             }
+            // 删掉一行才把计数 -1，和 add 一样跟收藏行同事务，保证 favorite_count 不跟 favorites 行数脱节
             playlistDao.adjustFavoriteCount(conn, playlistId, -1);
             return null;
         });

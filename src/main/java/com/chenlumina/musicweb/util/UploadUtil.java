@@ -13,6 +13,7 @@ public final class UploadUtil {
     private static volatile Path coverDir;
 
     public static Path coverDir() throws IOException {
+        // 双重检查锁：配置只读一次，后面每次上传/读封面都用缓存目录，不用每次重读 properties
         Path dir = coverDir;
         if (dir == null) {
             synchronized (UploadUtil.class) {
@@ -21,6 +22,10 @@ public final class UploadUtil {
                 }
                 dir = coverDir;
             }
+        }
+        // 缓存的是 Path，目录本身可能被清理脚本删掉；不存在就重建，否则首次上传直接 NoSuchFileException → 500
+        if (!Files.isDirectory(dir)) {
+            Files.createDirectories(dir);
         }
         return dir;
     }
@@ -35,6 +40,7 @@ public final class UploadUtil {
             }
         }
         String base = configured;
+        // 没配 upload.dir 就落在 catalina.base 下（开发环境没有 catalina.base 时退到临时目录）
         if (base == null || base.isBlank()) {
             base = System.getProperty("catalina.base", System.getProperty("java.io.tmpdir"));
         }

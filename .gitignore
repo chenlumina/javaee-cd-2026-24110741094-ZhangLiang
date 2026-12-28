@@ -9,3 +9,6 @@ logs/
 # os
 .DS_Store
 Thumbs.db
+
+# 本地验收报告（只在根目录，别误伤 docs/test-report.md）
+/*-report.md

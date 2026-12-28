@@ -1,6 +1,6 @@
 # 自然音乐歌单（music-web）
 
-Java EE 及高级开发课程设计项目。学号 24110741094，姓名拼音 ZhangLiang。需求文档见 docs/需求规格说明书.md，架构与数据库设计见 docs/架构与数据库设计说明书.md，AI 协作记录见 AI_LOG.md。
+Java EE 及高级开发课程设计项目。学号 24110741094，姓名拼音 ZhangLiang。需求文档见 [docs/需求规格说明书.md](docs/需求规格说明书.md)，架构与数据库设计见 [docs/架构与数据库设计说明书.md](docs/架构与数据库设计说明书.md)，AI 协作记录见 [AI_LOG.md](AI_LOG.md)。
 
 Java EE 课程实践项目：一个以雨声、溪流、鸟鸣、篝火等自然声音为主题的歌单网站，包含前台浏览/收藏与运营后台。
 
@@ -37,7 +37,7 @@ docker compose up -d --build
 ```
 
 - 应用：`http://localhost:9540/music-web/`；同一局域网另一台设备用 `http://<宿主机IP>:9540/music-web/`。
-- `docker-compose.yml` 同时启动 Tomcat 9 与 MySQL 8，MySQL 自动执行 `db/init.sql`。
+- `docker-compose.yml` 同时启动 Tomcat 9 与 MySQL 8，MySQL 首次启动时按文件名顺序执行 `db/init.sql`（结构+索引）和 `db/seed.sql`（种子数据）。
 - 容器状态：`docker compose ps`；健康检查：`curl http://localhost:9540/music-web/health`。
 
 ## 快速开始
@@ -51,11 +51,13 @@ docker compose up -d --build
 ### 2. 初始化数据库
 
 ```bash
-mysql -u<数据库用户名> -p < db/init.sql
+mysql -u<数据库用户名> -p < db/init.sql   # 建库、7 张表与索引
+mysql -u<数据库用户名> -p < db/seed.sql   # 种子数据（歌单、曲目、标签、推荐位、种子账号）
 ```
 
-脚本会创建 `music_web` 库、7 张表，并写入种子数据（歌单、曲目、标签、推荐位、种子账号）。
-注意：脚本包含 `DROP TABLE`，重复执行会**清空并重建**全部表。
+`db/init.sql` 只建结构：创建 `music_web` 库、7 张表与索引（含 `favorites(user_id, created_at)`），**含 `DROP TABLE`，重复执行会清空并重建全部表**。
+`db/seed.sql` 只写数据：歌单、曲目、标签、推荐位和两个种子账号，在 `init.sql` 之后执行一次（有唯一约束，重复执行会报重复键）。
+已经有数据的老库不要重跑 `init.sql`，按 `db/migrations/` 里的脚本升级（例：`20261228_add_favorites_user_created_index.sql` 给 favorites 补复合索引，只 ALTER 索引、不重建表）。
 
 ### 3. 配置数据库连接
 
@@ -96,7 +98,7 @@ http://localhost:9532/music-web/
 
 ### 管理员账号
 
-种子数据只在 `db/init.sql` 的 `users` 行里写入管理员账号 `admin` 的 BCrypt 摘要，仓库与页面均不提供明文口令。
+种子数据只在 `db/seed.sql` 的 `users` 行里写入管理员账号 `admin` 的 BCrypt 摘要，仓库与页面均不提供明文口令。
 首次部署请自行设定管理员口令并生成 BCrypt 摘要替换 `users.password_hash`（`$2a$`/`$2b$` 前缀应用都兼容），再用该口令登录。普通用户可在登录页切换到“注册”自行创建。
 
 ## 课程实验附加页（非产品导航）
@@ -108,9 +110,12 @@ http://localhost:9532/music-web/
 - `/lab/playlists`：JSP + JSTL/EL + JDBC 的歌单列表/新增演示页（实验二/三，需登录，视图位于 `WEB-INF/views/lab/`）
 - `verify-deploy.sh`：部署后一键验证脚本（实验七加固）
 
-## 课程实验报告
+## 文档索引
 
-8 份最终实验报告与通用模板见 [`reports/`](reports/)，docx 已内嵌运行截图与部署证据。
+- 需求与设计：[docs/需求规格说明书.md](docs/需求规格说明书.md)、[docs/架构与数据库设计说明书.md](docs/架构与数据库设计说明书.md)
+- 接口与部署：[docs/api.md](docs/api.md)、[docs/deploy.md](docs/deploy.md)、[DEPLOY.md](DEPLOY.md)
+- 测试：[docs/test-report.md](docs/test-report.md)、[docs/测试用例集.md](docs/测试用例集.md)
+- 协作记录：[AI_LOG.md](AI_LOG.md)
 
 ## 目录结构
 
@@ -124,7 +129,6 @@ music-web/
 │   ├── util/         # DbUtil、JSON、上传、异常工具
 │   └── web/          # Servlet 与 AdminAuthFilter
 ├── src/main/resources/
-│   ├── db/init.sql   # 建库建表 + 种子数据
 │   └── db.properties # 数据库与上传目录配置
 ├── src/main/webapp/
 │   ├── index.jsp / playlist.jsp / error.jsp
@@ -132,9 +136,16 @@ music-web/
 │   ├── assets/       # 公共 JS、主题 CSS、内置图片
 │   ├── WEB-INF/views/lab/  # 实验二/三 JSP 演示页（仅经 Servlet 转发）
 │   └── robots.txt
-├── db/               # 建库脚本 init.sql
-├── docs/             # 接口、部署、测试报告
+├── db/               # init.sql（结构+索引）、seed.sql（种子数据）、migrations/（老库升级 ALTER）
+├── docs/
+│   ├── 需求规格说明书.md        # 需求、必备/扩展功能映射、主流程
+│   ├── 架构与数据库设计说明书.md # 分层架构、ER 图、选型取舍
+│   ├── api.md                  # 接口清单
+│   ├── deploy.md               # 部署与上线检查
+│   ├── test-report.md          # 迁移回归测试报告
+│   └── 测试用例集.md            # 131 条用例（单元/接口/异常/权限/手工GUI/部署）
 ├── DEPLOY.md         # 从零部署 + 故障排查
+├── AI_LOG.md         # AI 协作记录
 ├── verify-deploy.sh  # 部署后一键验证
 └── pom.xml
 ```
@@ -158,6 +169,7 @@ music-web/
 - 上传文件按 UUID 重命名，读取接口使用文件名白名单，避免路径穿越。
 - 部署与上线检查清单见 [docs/deploy.md](docs/deploy.md)。
 - 联调验收记录见 [docs/test-report.md](docs/test-report.md)。
+- 测试用例集（编号 / 模块 / 前置 / 步骤 / 预期 / 实际 / 类型）见 [docs/测试用例集.md](docs/测试用例集.md)。
 
 ## 配对部署验证
 

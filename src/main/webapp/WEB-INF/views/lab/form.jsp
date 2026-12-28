@@ -4,7 +4,6 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>新增歌单（实验演示） · 自然音乐歌单</title>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/theme.css">
 <style>

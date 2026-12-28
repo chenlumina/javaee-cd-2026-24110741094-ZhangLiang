@@ -44,7 +44,6 @@ public class HelloServlet extends HttpServlet {
 
         try (PrintWriter out = resp.getWriter()) {
             out.println("<!DOCTYPE html><html lang=\"zh-CN\"><head><meta charset=\"UTF-8\">");
-            out.println("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">");
             out.println("<title>Hello Servlet · music-web</title>");
             out.println("<link rel=\"stylesheet\" href=\"" + req.getContextPath() + "/assets/theme.css\">");
             out.println("<style>.box{max-width:680px;margin:110px auto;padding:38px 36px;border-radius:var(--r-panel)}"

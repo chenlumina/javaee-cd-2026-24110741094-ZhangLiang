@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
 @WebServlet(name = "coverServlet", urlPatterns = "/covers/*")
 public class CoverServlet extends HttpServlet {
 
+    // 文件名白名单：只放行服务端生成的 UUID.扩展名，带 ../ 或 %2e 之类的一律 404，防路径穿越
     private static final Pattern NAME = Pattern.compile(
             "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|jpeg|png|webp)");
     private static final Map<String, String> MIME = Map.of(
@@ -35,6 +36,7 @@ public class CoverServlet extends HttpServlet {
         }
         String ext = name.substring(name.lastIndexOf('.') + 1);
         resp.setContentType(MIME.get(ext));
+        // 文件名是 UUID，内容不会变，缓存一天没副作用
         resp.setHeader("Cache-Control", "public, max-age=86400");
         Files.copy(file, resp.getOutputStream());
     }

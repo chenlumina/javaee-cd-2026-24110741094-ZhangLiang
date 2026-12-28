@@ -29,6 +29,7 @@ public class PlaylistServlet extends HttpServlet {
                 detail(pathInfo.substring(1), resp);
             }
         } catch (IllegalArgumentException e) {
+            // 参数校验抛的 IllegalArgumentException 当 400 用（文案是我们自己写的），其它异常记日志回 500
             JsonUtil.error(resp, 400, e.getMessage());
         } catch (Exception e) {
             getServletContext().log("api/playlists 处理失败", e);
@@ -41,6 +42,7 @@ public class PlaylistServlet extends HttpServlet {
         String tag = req.getParameter("tag");
         int page = parsePositive(req.getParameter("page"), 1);
         int size = parsePositive(req.getParameter("size"), 10);
+        // 页大小封顶 50，免得有人传 size=100000 一次把整张表拖出来
         if (size > 50) {
             throw new IllegalArgumentException("size 不能超过 50");
         }

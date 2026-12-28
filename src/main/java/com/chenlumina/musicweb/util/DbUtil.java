@@ -46,6 +46,7 @@ public final class DbUtil {
 
     /** 只读查询：连接用完即关 */
     public static <T> T withConnection(Work<T> work) {
+        // 没上连接池，一次请求拿一条连接、用完即关，免得连接泄漏把 MySQL 连接数占满
         try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
             return work.run(conn);
         } catch (SQLException e) {
@@ -68,6 +69,7 @@ public final class DbUtil {
                     // 回滚失败不覆盖原始异常
                 }
                 if (e instanceof RuntimeException) {
+                    // ApiException 这类业务异常要原样抛出去（上层按它的 code 返回），但回滚得先做掉
                     throw (RuntimeException) e;
                 }
                 throw new DaoException("数据库事务执行失败", e);

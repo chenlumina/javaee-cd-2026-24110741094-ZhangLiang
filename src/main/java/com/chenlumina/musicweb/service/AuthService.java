@@ -19,6 +19,7 @@ public class AuthService {
     private final UserDao userDao = new UserDao();
 
     public User register(String username, String password) {
+        // 格式校验放在最前面，不合法就不碰数据库；也是单测里直接 new AuthService() 就能跑的原因
         if (username == null || !USERNAME.matcher(username).matches()) {
             throw new ApiException(400, "用户名须为 3-20 位字母/数字/下划线");
         }
@@ -32,6 +33,7 @@ public class AuthService {
                 }
                 User user = new User();
                 user.setUsername(username);
+                // cost=10 是折中：再高登录变慢，再低不安全；库里只存摘要，不存明文
                 user.setPasswordHash(BCrypt.hashpw(password, BCrypt.gensalt(10)));
                 user.setRole("USER");
                 userDao.insert(conn, user);
@@ -54,6 +56,7 @@ public class AuthService {
         }
         User user = DbUtil.withConnection(conn -> userDao.findByUsername(conn, username.trim()).orElse(null));
         if (user == null) {
+            // 用户不存在也跑一次 BCrypt，抹平耗时差异；文案跟密码错完全一样，不让人试出账号在不在
             BCrypt.checkpw(password, DUMMY_HASH);
             throw new ApiException(401, "用户名或密码错误");
         }

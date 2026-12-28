@@ -36,11 +36,13 @@ public class AdminUploadServlet extends HttpServlet {
             if (part.getSize() > MAX_SIZE) {
                 throw new ApiException(400, "图片不能超过 2MB");
             }
+            // 扩展名只用来决定后缀和查白名单；落盘文件名用 UUID，不拿用户提交的名字拼路径
             String ext = extOf(part.getSubmittedFileName());
             if (!ALLOWED.contains(ext)) {
                 throw new ApiException(400, "仅支持 jpg/png/webp 图片");
             }
             byte[] data = part.getInputStream().readAllBytes();
+            // 后缀随手能改，所以再按文件头校验一遍（改后缀的假图片就是在这被拦下的）
             checkMagic(data, ext);
             String name = UUID.randomUUID() + "." + ext;
             Path target = UploadUtil.coverDir().resolve(name);
