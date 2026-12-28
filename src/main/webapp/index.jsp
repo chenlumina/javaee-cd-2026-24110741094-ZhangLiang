@@ -61,7 +61,7 @@
 .icon-btn:hover:not(:disabled) { color: var(--acc-ink); background: var(--acc); border-color: var(--acc); transform: translateY(-2px); }
 .icon-btn:disabled { opacity: .3; cursor: default; }
 .cf-pos { font-size: 12px; color: var(--txt3); min-width: 44px; text-align: center; }
-.cf-stage { position: relative; height: 296px; perspective: 1400px; outline: none; touch-action: pan-y; }
+.cf-stage { position: relative; height: 296px; perspective: 1400px; outline: none; touch-action: pan-y; overflow: hidden; }
 .cf-track { position: absolute; inset: 0; transform-style: preserve-3d; }
 .cf-card {
   position: absolute; left: 50%; top: 6px;
