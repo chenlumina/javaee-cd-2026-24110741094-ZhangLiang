@@ -27,8 +27,8 @@
 
 ## 4. 数据库
 
-- MySQL 8，库名 `music_web`，字符集 utf8mb4；初始化脚本 `src/main/resources/db/init.sql`（可重复执行，会重建全部表）。
-- 数据库变更使用迁移脚本，禁止手工改生产库。
+- MySQL 8，库名 `music_web`，字符集 utf8mb4；结构脚本 `db/init.sql`（可重复执行，会重建全部表与索引），种子脚本 `db/seed.sql`（在 init 之后执行一次，写入歌单/曲目/标签/推荐位/种子账号）。
+- 数据库变更使用迁移脚本，禁止手工改生产库：老环境不重跑 `init.sql`，按 `db/migrations/` 下的脚本执行（如 `20261228_add_favorites_user_created_index.sql`，只加/删索引，不重建表）。
 
 ## 5. 上线检查清单
 
