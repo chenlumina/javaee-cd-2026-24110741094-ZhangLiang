@@ -59,16 +59,20 @@ public class PlaylistServlet extends HttpServlet {
         JsonUtil.write(resp, JsonUtil.Resp.ok(detail.get()));
     }
 
-    /** page/size 缺省走默认值；非法值统一抛 400 */
+    /** page/size 缺省走默认值；非法值统一抛 400（不透传 NumberFormatException 的原生消息） */
     private int parsePositive(String raw, int defaultValue) {
         if (raw == null || raw.isBlank()) {
             return defaultValue;
         }
-        int v = Integer.parseInt(raw);
-        if (v < 1) {
+        try {
+            int v = Integer.parseInt(raw);
+            if (v < 1) {
+                throw new NumberFormatException();
+            }
+            return v;
+        } catch (NumberFormatException e) {
             throw new IllegalArgumentException("page/size 必须为正整数");
         }
-        return v;
     }
 
     private long parseId(String raw) {

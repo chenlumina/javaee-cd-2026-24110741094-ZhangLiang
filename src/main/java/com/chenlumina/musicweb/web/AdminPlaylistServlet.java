@@ -79,6 +79,9 @@ public class AdminPlaylistServlet extends HttpServlet {
             }
         } catch (ApiException e) {
             JsonUtil.error(resp, e.getCode(), e.getMessage());
+        } catch (JsonProcessingException e) {
+            // /{id}/status 的 readTree 与 readBody 的 JSON 解析失败统一按 400 处理
+            JsonUtil.error(resp, 400, "参数格式错误");
         } catch (Exception e) {
             getServletContext().log("admin/playlists 写入失败", e);
             JsonUtil.error(resp, 500, "系统错误");

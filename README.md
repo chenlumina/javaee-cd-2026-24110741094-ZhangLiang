@@ -51,10 +51,10 @@ docker compose up -d --build
 ### 2. 初始化数据库
 
 ```bash
-mysql -uroot -p < db/init.sql
+mysql -u<数据库用户名> -p < db/init.sql
 ```
 
-脚本会创建 `music_web` 库、7 张表，并写入种子数据（歌单、曲目、标签、推荐位、演示账号）。
+脚本会创建 `music_web` 库、7 张表，并写入种子数据（歌单、曲目、标签、推荐位、种子账号）。
 注意：脚本包含 `DROP TABLE`，重复执行会**清空并重建**全部表。
 
 ### 3. 配置数据库连接
@@ -64,7 +64,7 @@ mysql -uroot -p < db/init.sql
 ```properties
 db.url=jdbc:mysql://localhost:3306/music_web?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true&useUnicode=true
 db.username=<数据库用户名>
-db.password=<数据库密码>你的密码
+db.password=<数据库密码>
 # 可选：封面上传目录，默认 <catalina.base>/music-web-uploads/covers
 # upload.dir=D:/music-web-uploads
 ```
@@ -94,9 +94,10 @@ http://localhost:9532/music-web/
 
 完整部署步骤、配置外置与常见故障排查见根目录 [DEPLOY.md](DEPLOY.md)。
 
-### 演示账号
+### 管理员账号
 
-种子数据包含一个管理员账号，口令见 db/init.sql 注释，首次部署后请立即修改。普通用户可在登录页切换到“注册”自行创建。
+种子数据只在 `db/init.sql` 的 `users` 行里写入管理员账号 `admin` 的 BCrypt 摘要，仓库与页面均不提供明文口令。
+首次部署请自行设定管理员口令并生成 BCrypt 摘要替换 `users.password_hash`（`$2a$`/`$2b$` 前缀应用都兼容），再用该口令登录。普通用户可在登录页切换到“注册”自行创建。
 
 ## 课程实验附加页（非产品导航）
 

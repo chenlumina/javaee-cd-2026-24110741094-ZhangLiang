@@ -4,6 +4,7 @@ import com.chenlumina.musicweb.util.ApiException;
 import com.chenlumina.musicweb.util.JsonUtil;
 import com.chenlumina.musicweb.util.UploadUtil;
 
+import javax.servlet.ServletException;
 import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -48,10 +49,36 @@ public class AdminUploadServlet extends HttpServlet {
                     "url", req.getContextPath() + "/covers/" + name)));
         } catch (ApiException e) {
             JsonUtil.error(resp, e.getCode(), e.getMessage());
+        } catch (IllegalStateException e) {
+            // 超限文件在 getPart() 阶段就被容器（@MultipartConfig maxFileSize）拦下并抛 IllegalStateException，
+            // 走不到下面的 part.getSize() 判断；这里按大小超限映射为约定的 400，其余视为请求格式不对
+            if (isSizeLimitExceeded(e)) {
+                JsonUtil.error(resp, 400, "图片不能超过 2MB");
+            } else {
+                JsonUtil.error(resp, 400, "请使用 multipart/form-data 上传 file 字段");
+            }
+        } catch (ServletException e) {
+            // 非 multipart 请求（getPart 直接拒绝）属于客户端错误，按 400 返回
+            JsonUtil.error(resp, 400, "请使用 multipart/form-data 上传 file 字段");
         } catch (Exception e) {
             getServletContext().log("封面上传失败", e);
             JsonUtil.error(resp, 500, "上传失败");
         }
+    }
+
+    /** 沿 cause 链找 FileSizeLimitExceededException / SizeLimitExceededException（commons-fileupload，Tomcat 内置） */
+    private boolean isSizeLimitExceeded(Throwable t) {
+        for (Throwable cur = t; cur != null; cur = cur.getCause()) {
+            String name = cur.getClass().getSimpleName();
+            if (name.contains("SizeLimitExceeded")) {
+                return true;
+            }
+            String msg = cur.getMessage();
+            if (msg != null && (msg.contains("SizeLimitExceeded") || msg.contains("exceeds its maximum permitted size"))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private String extOf(String submittedName) {

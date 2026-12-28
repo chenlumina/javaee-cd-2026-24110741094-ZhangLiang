@@ -88,12 +88,6 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .msg { min-height: 20px; margin: 12px 0 0; font-size: 13px; color: var(--rose); }
-.hint {
-  margin-top: 22px; padding: 11px 14px; border-radius: var(--r-input);
-  font-size: 12.5px; color: var(--txt3);
-  background: rgba(255,255,255,.035); border: 1px dashed var(--line-strong);
-}
-.hint b { color: var(--txt2); font-weight: 600; }
 .shake { animation: shake .4s; }
 @keyframes shake {
   20% { transform: translateX(-7px); } 45% { transform: translateX(6px); }
@@ -152,8 +146,6 @@
         <button class="btn btn-primary go" id="go" type="submit">登录</button>
         <p class="msg" id="msg"></p>
       </form>
-
-      <div class="hint">演示账号：<b>admin / admin123</b>（管理员）</div>
     </div>
   </section>
 </main>
