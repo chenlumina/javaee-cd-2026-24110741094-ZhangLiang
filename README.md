@@ -1,5 +1,7 @@
 # 自然音乐歌单（music-web）
 
+Java EE 及高级开发课程设计项目。学号 24110741094，姓名拼音 ZhangLiang。需求文档见 docs/需求规格说明书.md，架构与数据库设计见 docs/架构与数据库设计说明书.md，AI 协作记录见 AI_LOG.md。
+
 Java EE 课程实践项目：一个以雨声、溪流、鸟鸣、篝火等自然声音为主题的歌单网站，包含前台浏览/收藏与运营后台。
 
 ## 功能特性
@@ -28,19 +30,6 @@ Java EE 课程实践项目：一个以雨声、溪流、鸟鸣、篝火等自然
 | 构建 | Maven（WAR 包） |
 | 运行 | Tomcat 9、JDK 11 |
 
-## 快速部署（免构建）
-
-仓库根目录的 [quick-deploy/](quick-deploy/) 已提供可直接部署的产物：
-
-| 文件 | 说明 |
-|---|---|
-| [`music-web.war`](quick-deploy/music-web.war) | 预构建 WAR 包（JDK 11+ / Tomcat 9） |
-| [`init.sql`](quick-deploy/init.sql) | 数据库初始化脚本 |
-
-三步启动：导入 `init.sql` → 把 WAR 放进 Tomcat 的 `webapps/` → 访问 `http://localhost:9532/music-web/`（账号 `admin / admin123`）。
-示例使用本机端口 9532；Tomcat 默认端口为 8080，按实际 Connector 端口替换。
-预构建 WAR 内置数据库配置为 `root` / 空密码；如果密码不同，请修改 `db.properties` 后重新构建，详见 [quick-deploy/README.md](quick-deploy/README.md)。
-
 ### Docker Compose
 
 ```bash
@@ -48,7 +37,7 @@ docker compose up -d --build
 ```
 
 - 应用：`http://localhost:9540/music-web/`；同一局域网另一台设备用 `http://<宿主机IP>:9540/music-web/`。
-- `docker-compose.yml` 同时启动 Tomcat 9 与 MySQL 8，MySQL 自动执行 `quick-deploy/init.sql`。
+- `docker-compose.yml` 同时启动 Tomcat 9 与 MySQL 8，MySQL 自动执行 `db/init.sql`。
 - 容器状态：`docker compose ps`；健康检查：`curl http://localhost:9540/music-web/health`。
 
 ## 快速开始
@@ -62,7 +51,7 @@ docker compose up -d --build
 ### 2. 初始化数据库
 
 ```bash
-mysql -uroot -p < src/main/resources/db/init.sql
+mysql -uroot -p < db/init.sql
 ```
 
 脚本会创建 `music_web` 库、7 张表，并写入种子数据（歌单、曲目、标签、推荐位、演示账号）。
@@ -74,8 +63,8 @@ mysql -uroot -p < src/main/resources/db/init.sql
 
 ```properties
 db.url=jdbc:mysql://localhost:3306/music_web?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8&allowPublicKeyRetrieval=true&useUnicode=true
-db.username=root
-db.password=你的密码
+db.username=<数据库用户名>
+db.password=<数据库密码>你的密码
 # 可选：封面上传目录，默认 <catalina.base>/music-web-uploads/covers
 # upload.dir=D:/music-web-uploads
 ```
@@ -107,11 +96,7 @@ http://localhost:9532/music-web/
 
 ### 演示账号
 
-| 账号 | 密码 | 角色 |
-|---|---|---|
-| `admin` | `admin123` | 管理员（可进入运营后台） |
-
-普通用户可在登录页切换到“注册”自行创建。
+种子数据包含一个管理员账号，口令见 db/init.sql 注释，首次部署后请立即修改。普通用户可在登录页切换到“注册”自行创建。
 
 ## 课程实验附加页（非产品导航）
 
@@ -146,7 +131,7 @@ music-web/
 │   ├── assets/       # 公共 JS、主题 CSS、内置图片
 │   ├── WEB-INF/views/lab/  # 实验二/三 JSP 演示页（仅经 Servlet 转发）
 │   └── robots.txt
-├── quick-deploy/     # 免构建部署包（WAR + init.sql）
+├── db/               # 建库脚本 init.sql
 ├── docs/             # 接口、部署、测试报告
 ├── DEPLOY.md         # 从零部署 + 故障排查
 ├── verify-deploy.sh  # 部署后一键验证
