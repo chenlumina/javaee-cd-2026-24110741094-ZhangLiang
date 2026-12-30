@@ -40,3 +40,10 @@ INSERT INTO recommendations (title, image_url, playlist_id, sort_order, enabled)
 ('今日主打·海浪拍岸', NULL, 5, 1, 1),
 ('助眠精选·雨夜读书', NULL, 1, 2, 1),
 ('即将上线·白噪音专栏', NULL, NULL, 3, 0);
+
+-- 数据校验：灌完种子后执行，四行结果应为 playlists=9、tracks=19、tags=8、recommendations=3
+-- （对不上说明 seed 没跑完或跑重了；本地手工加过数据的库数字会比这大，属正常）
+SELECT COUNT(*) AS playlists FROM playlists;
+SELECT COUNT(*) AS tracks FROM tracks;
+SELECT COUNT(*) AS tags FROM tags;
+SELECT COUNT(*) AS recommendations FROM recommendations;
