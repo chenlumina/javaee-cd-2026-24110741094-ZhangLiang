@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <title>自然音乐歌单 · 把世界调成静音</title>
+<link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/favicon.ico">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/theme.css">
 <style>
 /* ===== 首页专属：Hero / coverflow / 翻转卡片 ===== */

@@ -9,6 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="<c:out value='${p.title}'/> · 自然音乐歌单">
 <meta property="og:description" content="<c:out value='${p.description}'/>">
+<link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/favicon.ico">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/theme.css">
 <style>
 [hidden] { display: none !important; }
