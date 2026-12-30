@@ -44,4 +44,4 @@
 
 - CSRF Token、推荐位曝光/点击埋点、操作日志增强（手册 5.6/9.1，超出 MVP 范围）。
 - 歌单数超过 50 后 sitemap 已按分页循环覆盖，暂无需 sitemap index。
-- 浏览器默认请求 `/favicon.ico` 会返回 404（原版即未配置站点图标），不影响页面与接口。
+- ~~浏览器默认请求 `/favicon.ico` 会返回 404（原版即未配置站点图标）~~ —— **2026-12-30 已补**：`src/main/webapp/favicon.ico`（32×32 圆角深绿底 + 三根均衡器竖条，302 B，本地生成未下载），8 个页面 `<head>` 加 `<link rel="icon">`，`verify-deploy.sh` 增加 favicon 200 检查；以上是当时记录，保留。

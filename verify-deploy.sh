@@ -28,6 +28,7 @@ check "歌单详情   " "$BASE/playlist?id=1" 200
 check "列表API    " "$BASE/api/playlists" 200
 check "标签API    " "$BASE/api/tags" 200
 check "sitemap    " "$BASE/sitemap.xml" 200
+check "favicon    " "$BASE/favicon.ico" 200
 
 # 后台接口未登录必须是 HTTP 200 + body code=401（项目统一错误结构）
 admin_body=$(curl -s --max-time 10 "$BASE/api/admin/tags" || true)

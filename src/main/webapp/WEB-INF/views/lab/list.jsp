@@ -5,6 +5,7 @@
 <head>
 <meta charset="UTF-8">
 <title>歌单管理（实验演示） · 自然音乐歌单</title>
+<link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/favicon.ico">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/theme.css">
 <style>
 .wrap { max-width: 1080px; margin: 0 auto; padding: 104px 24px 70px; }

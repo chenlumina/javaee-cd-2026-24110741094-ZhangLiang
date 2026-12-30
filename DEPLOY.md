@@ -68,7 +68,7 @@ copy target\music-web.war <CATALINA_BASE>\webapps\javaee-cd.war
 bash verify-deploy.sh http://localhost:9531/javaee-cd
 ```
 
-脚本检查首页、登录页、歌单详情、列表 API、标签 API、sitemap 均返回 200，
+脚本检查首页、登录页、歌单详情、列表 API、标签 API、sitemap、favicon（`/favicon.ico`）均返回 200，
 并校验未登录访问 `/api/admin/tags` 返回 JSON `code=401`；全部通过输出 `DEPLOY OK`，任一失败退出码 1。
 
 手工流程：用管理员账号登录（种子管理员账号见第 3 节说明，明文口令不在仓库内提供）→ 打开运营后台 → 编辑歌单 → 保存 → 首页/详情页可见；
