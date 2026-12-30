@@ -95,10 +95,10 @@
 ### 封面上传
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| POST | /api/admin/upload | multipart 字段 `file`；仅 jpg/png/webp，≤2MB，校验文件头；返回 `{url:"/music-web/covers/{uuid}.jpg"}` |
+| POST | /api/admin/upload | multipart 字段 `file`；仅 jpg/png/webp，≤2MB，校验文件头；返回 `{"url":"<contextPath>/covers/{uuid}.{ext}"}`——`<contextPath>` 随部署而定（本机演示 `/javaee-cd`，Docker `/music-web`），例：`{"url":"/javaee-cd/covers/1b0c….jpg"}`；前端把这个 URL 原样写进 `playlists.cover_url` |
 
 ### 封面读取
-GET /covers/{uuid}.{ext} —— 服务端 UUID 文件名 + 正则白名单，防路径穿越；缓存 1 天。
+GET <contextPath>/covers/{uuid}.{ext} —— 服务端 UUID 文件名 + 正则白名单，防路径穿越；缓存 1 天（本机演示即 `/javaee-cd/covers/<uuid>.<ext>`，由 `CoverServlet` 从上传目录读文件，文件名不合法或文件不存在返回 404）。
 
 ## 7. SEO 相关
 

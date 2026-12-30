@@ -9,7 +9,7 @@
 - Maven 3.8+（项目自带 `mvnw`，无需全局安装）
 - Apache Tomcat **9.0.x**（Servlet 4.0）。**不能使用 Tomcat 10+**：Tomcat 10 改用 jakarta.servlet，本项目的 javax.servlet 代码无法部署
 - MySQL 8.0（库名 `music_web`，字符集 utf8mb4）
-- 端口：本机验证使用 Tomcat 9532、MySQL 3306；Docker Compose 使用宿主 9540；Tomcat 默认 8080，可在 `conf/server.xml` 调整
+- 端口与 context：**本机演示**（验收环境）Tomcat **9531** + context `/javaee-cd`（WAR 命名 `javaee-cd.war`）；**Docker Compose** 宿主 **9540** → 容器 8080 + context `/music-web`（WAR 名 `music-web.war`）；MySQL 3306；Tomcat 默认 8080，可在 `conf/server.xml` 调整。对照表见 README「运行形态一览」
 
 ## 2. Docker Compose 部署（可选）
 
@@ -42,14 +42,14 @@ mysql -u<数据库用户名> -p < db/seed.sql
 # macOS/Linux: ./mvnw package
 # 产物：target/music-web.war
 
-# 部署
-copy target\music-web.war <CATALINA_BASE>\webapps\
+# 部署：WAR 文件名就是 context；本机演示命名为 javaee-cd.war（context /javaee-cd，端口 9531）
+copy target\music-web.war <CATALINA_BASE>\webapps\javaee-cd.war
 # 启动（非 IDE 示例）
 <CATALINA_HOME>\bin\catalina.bat run
 ```
 
-启动日志中应出现 `Deployment of web application archive [...]\music-web.war has finished`，
-随后访问 `http://localhost:9532/music-web/` 返回首页。
+启动日志中应出现 `Deployment of web application archive [...]\javaee-cd.war has finished`，
+随后访问 `http://localhost:9531/javaee-cd/` 返回首页。若按原名 `music-web.war` 部署，context 是 `/music-web`（`http://localhost:<端口>/music-web/`；Docker Compose 即 `http://localhost:9540/music-web/`）。
 
 > 管理员账号：种子数据只在 `seed.sql` 的 `users` 行写入 `admin` 的 BCrypt 摘要，仓库与页面都不提供明文口令。
 > 部署前请自行设定管理员口令并生成 BCrypt 摘要替换 `users.password_hash`（`$2a$`/`$2b$` 前缀应用都兼容），再用该口令登录验证。
@@ -65,7 +65,7 @@ copy target\music-web.war <CATALINA_BASE>\webapps\
 
 ```bash
 # 一键断言（第 1 个参数为应用根地址）
-bash verify-deploy.sh http://localhost:9532/music-web
+bash verify-deploy.sh http://localhost:9531/javaee-cd
 ```
 
 脚本检查首页、登录页、歌单详情、列表 API、标签 API、sitemap 均返回 200，
@@ -78,9 +78,9 @@ bash verify-deploy.sh http://localhost:9532/music-web
 
 | 现象 | 根因 | 处理 |
 |---|---|---|
-| 启动报 `BindException: Address already in use: bind` | 目标端口（示例 9532）已被其它 Tomcat 占用 | `netstat -ano | findstr :9532` 找到 PID，停止占用进程或修改 `conf/server.xml` 的 Connector port |
+| 启动报 `BindException: Address already in use: bind` | 目标端口（本机演示 9531）已被其它 Tomcat 占用 | `netstat -ano | findstr :9531` 找到 PID，停止占用进程或修改 `conf/server.xml` 的 Connector port |
 | 页面报 `ClassNotFoundException: javax.servlet.http.HttpServlet` 或 JSP 标签库不解析 | 误用 Tomcat 10+（jakarta.servlet） | 改用 Tomcat 9.0.x；本项目不得出现 jakarta.* |
-| 启动日志无 Deployment 行、访问 404 | WAR 未放入 webapps 或上下文路径不符 | 确认文件名为 `music-web.war`，访问路径为 `/music-web/` |
+| 启动日志无 Deployment 行、访问 404 | WAR 未放入 webapps 或上下文路径不符 | WAR 文件名就是 context：`javaee-cd.war` → `/javaee-cd`，`music-web.war` → `/music-web`，访问路径要和文件名对上 |
 | 登录/接口报数据库连接失败（Access denied / Communications link failure） | 账号密码、端口或 MySQL 未启动 | 核对 `db.properties`；`mysql -u<数据库用户名> -p` 可连通后重启应用 |
 | 上传封面成功但访问 `/covers/...` 404 | 上传目录不可写或 `upload.dir` 指向不一致 | 检查 `<catalina.base>/music-web-uploads/covers` 权限；统一配置后重启 |
 | 中文乱码 | 数据库/连接串字符集非 utf8mb4 或请求体未按 UTF-8 解析 | 建库使用 init.sql + seed.sql（utf8mb4）；JSON 请求头 `Content-Type: application/json; charset=utf-8` |

@@ -30,7 +30,21 @@ Java EE 课程实践项目：一个以雨声、溪流、鸟鸣、篝火等自然
 | 构建 | Maven（WAR 包） |
 | 运行 | Tomcat 9、JDK 11 |
 
-### Docker Compose
+## 运行形态一览（端口与 context）
+
+同一个 WAR（`target/music-web.war`）在不同方式下端口和 context 不一样，**context 由 WAR 文件名（IDEA 由工件名）决定**，演示时按下表访问：
+
+| 方式 | 端口 | WAR / 工件名 | context | 访问地址 |
+|---|---|---|---|---|
+| **本机演示**（本仓库验收环境，Tomcat 9） | **9531** | `javaee-cd.war` | `/javaee-cd` | `http://localhost:9531/javaee-cd/` |
+| Docker Compose | 宿主 **9540** → 容器 8080 | `music-web.war` | `/music-web` | `http://localhost:9540/music-web/` |
+| 直接拷进 Tomcat（默认端口） | 8080 | `music-web.war` | `/music-web` | `http://localhost:8080/music-web/` |
+| IDEA exploded（开发用） | 按 Tomcat 的 Connector 配置 | 工件名决定 | 常见 `/music_web_war_exploded`，也可在 IDEA 里配成 `/javaee-cd` | `http://localhost:<端口>/<context>/` |
+
+- 健康检查跟着地址走：本机演示 `curl http://localhost:9531/javaee-cd/health`，Docker `curl http://localhost:9540/music-web/health`，都应返回 `OK db=up`。
+- 数据库与上传目录两套方式共用同一份 `db.properties`（Docker 用环境变量 `DB_URL`/`DB_USERNAME`/`DB_PASSWORD` 覆盖，不改文件）。
+
+### Docker Compose（9540 / music-web）
 
 ```bash
 docker compose up -d --build
@@ -85,14 +99,17 @@ db.password=<数据库密码>
 
 ### 5. 部署
 
-将 `music-web.war` 复制到 Tomcat 的 `webapps/` 目录，启动 Tomcat 后访问：
+把 `target/music-web.war` 复制进 Tomcat 的 `webapps/` 目录，**WAR 文件名就是 context**：
 
-```
-http://localhost:9532/music-web/
+```bash
+# 本机演示（验收环境）：命名为 javaee-cd.war -> context /javaee-cd，Tomcat 端口 9531
+cp target/music-web.war <CATALINA_BASE>/webapps/javaee-cd.war
+# 启动 Tomcat 后访问 http://localhost:9531/javaee-cd/
 ```
 
-> 示例使用本机端口 9532；Tomcat 默认端口为 8080，按实际 Connector 端口替换。
-> 若使用 IDEA 的 exploded 部署，context 由工件名决定（常见 `/music_web_war_exploded`），前端已做 context 路径自适应。
+若按原名 `music-web.war` 放进 `webapps/`，context 就是 `/music-web`（Tomcat 默认端口 8080：`http://localhost:8080/music-web/`）；Docker Compose 用的就是这个 context，只是宿主端口映射成 9540（`http://localhost:9540/music-web/`）。端口一律以实际 `conf/server.xml` 的 Connector port 为准，几种方式的对照见上面「运行形态一览」。
+
+> 若使用 IDEA 的 exploded 部署，context 由工件名决定（常见 `/music_web_war_exploded`，也可在 IDEA 里配成 `/javaee-cd`），前端已做 context 路径自适应。
 
 完整部署步骤、配置外置与常见故障排查见根目录 [DEPLOY.md](DEPLOY.md)。
 
@@ -176,7 +193,7 @@ music-web/
 - 搭档姓名：王逢毅；环境：Windows 11 + JDK 11 + Tomcat 9 + MySQL 8。
 - 部署结论：本项目已由王逢毅在其电脑上按 [DEPLOY.md](DEPLOY.md) 独立部署成功，访问 `http://localhost:9531/music_web_war_exploded/`。
 - 验证范围：登录、首页、收藏（2 条）均正常；截图由王逢毅提供。
-- 说明：URL 为王逢毅电脑上的本地地址；本机 Docker 9540 `/music-web` 为作者侧独立复核，二者分开记录，不混作同一证据。
+- 说明：`http://localhost:9531/music_web_war_exploded/` 是王逢毅电脑上 IDEA exploded 的地址（端口 9531 与本机演示相同只是巧合，context 不同，不是同一环境）；本机演示地址是 `http://localhost:9531/javaee-cd/`，本机 Docker 复核地址是 `http://localhost:9540/music-web/`。三者分开记录，不混作同一证据。
 
 ## 已知限制
 
