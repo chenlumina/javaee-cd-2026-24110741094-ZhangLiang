@@ -6,6 +6,7 @@
 <meta charset="UTF-8">
 <title>页面不存在 · 自然音乐歌单</title>
 <meta name="robots" content="noindex">
+<link rel="icon" type="image/x-icon" href="${pageContext.request.contextPath}/favicon.ico">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/theme.css">
 <style>
 .err-wrap { min-height: 100dvh; display: grid; place-items: center; padding: 40px 24px; }

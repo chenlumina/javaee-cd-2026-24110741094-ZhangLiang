@@ -12,11 +12,11 @@
 
 ## 2. 部署到 Tomcat 9
 
-1. 将 `music-web.war` 复制到 Tomcat 的 `webapps/` 目录，启动即自动解压部署。
-2. 访问 `http://<host>:<port>/music-web/`。
-3. Tomcat 默认 HTTP 端口为 8080；本项目本机验证使用 9532，可在 `conf/server.xml` 中调整。
+1. 将 `target/music-web.war` 复制到 Tomcat 的 `webapps/` 目录，启动即自动解压部署。**WAR 文件名就是 context**：本机演示命名为 `javaee-cd.war`（context `/javaee-cd`），按原名 `music-web.war` 部署则 context 为 `/music-web`。
+2. 本机演示访问 `http://localhost:9531/javaee-cd/`；Docker Compose 访问 `http://localhost:9540/music-web/`（宿主 9540 → 容器 8080，WAR 名 `music-web.war`）。
+3. 端口以 `conf/server.xml` 的 Connector port 为准（Tomcat 默认 8080，本机演示用 9531）。
 
-> IDEA exploded 部署（开发用）：本机实例通过 `conf/Catalina/localhost/music-web.xml` 挂到 `/music-web`；若使用 IDEA 默认 exploded context（常见 `/music_web_war_exploded`），前端 JS 会自动识别 context 前缀。
+> IDEA exploded 部署（开发用）：context 由工件名决定（常见 `/music_web_war_exploded`，IDEA 里把 Application context 配成 `/javaee-cd` 就与本机演示一致），前端 JS 会自动识别 context 前缀。
 
 ## 3. 配置外置（开发手册 11 章）
 
